@@ -75,6 +75,18 @@ public final class CompassState {
         prefs(ctx).edit().putBoolean(KEY_AUTO_DRIVE, enabled).apply();
     }
 
+    private static final String KEY_DIAL_STYLE = "dial_style";
+
+    /** 盤面デザイン (v0.3.1)。0=ネイビー / 1=ライト / 2=モノクロ。既定はネイビー。 */
+    public static int getDialStyle(Context ctx) {
+        int style = prefs(ctx).getInt(KEY_DIAL_STYLE, 0);
+        return (style >= 0 && style <= 2) ? style : 0;
+    }
+
+    public static void setDialStyle(Context ctx, int style) {
+        prefs(ctx).edit().putInt(KEY_DIAL_STYLE, style).apply();
+    }
+
     // ---------- 記録 ----------
 
     /** GPS の位置を受けて状態を更新する。方位は速度条件を満たす時だけ記録する。 */

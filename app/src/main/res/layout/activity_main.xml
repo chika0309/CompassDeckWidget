@@ -126,6 +126,48 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:text="盤面のデザイン"
+            android:textColor="#E8F1FA"
+            android:textSize="14sp" />
+
+        <RadioGroup
+            android:id="@+id/rg_dial_style"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/rb_dial_navy"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ネイビー"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
+
+            <RadioButton
+                android:id="@+id/rb_dial_light"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:text="ライト"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
+
+            <RadioButton
+                android:id="@+id/rb_dial_mono"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:text="モノクロ"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
             android:text="使い方: 先に位置情報を許可してください。ウィジェットは移動中は GPS の進行方向、停止中は磁気センサー（アプリ画面を開いた時に記録）の順で方位を出します。ドライブモード中は約2秒ごとにウィジェットが更新されますが、電池の消費が増えます。磁気センサーが無い端末（AI BOX など）では、移動中の GPS 方位が中心になります。ドライブモードはワイドウィジェットの「▶ ドライブ開始」からも開始できます。その場合は、バックグラウンド位置（常に許可）が必要です。"
             android:textColor="#9FB8CC"
             android:textSize="12sp" />
@@ -135,7 +177,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="CompassDeck Widget v0.3.0 / by wellvil"
+            android:text="CompassDeck Widget v0.3.1 / by wellvil"
             android:textColor="#6E8AA5"
             android:textSize="11sp" />
     </LinearLayout>

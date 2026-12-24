@@ -37,6 +37,9 @@ public class CompassView extends View {
     @Override
     protected void onDraw(Canvas c) {
         super.onDraw(c);
+        // 盤面デザインは CompassDrawer と共通のパレットを使う (v0.3.1)
+        CompassDrawer.Palette pal =
+                CompassDrawer.paletteFor(CompassState.getDialStyle(getContext()));
         float w = getWidth();
         float h = getHeight();
         float cx = w / 2f;
@@ -44,10 +47,10 @@ public class CompassView extends View {
         float r = Math.min(w, h) / 2f - 6f;
 
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.rgb(23, 50, 74));
+        paint.setColor(pal.face);
         c.drawCircle(cx, cy, r, paint);
         paint.setStyle(Paint.Style.STROKE);
-        paint.setColor(Color.rgb(120, 165, 205));
+        paint.setColor(pal.ring);
         paint.setStrokeWidth(3f);
         c.drawCircle(cx, cy, r - 2f, paint);
 
@@ -56,7 +59,7 @@ public class CompassView extends View {
         c.rotate(rot, cx, cy);
 
         paint.setStyle(Paint.Style.STROKE);
-        paint.setColor(Color.rgb(207, 227, 245));
+        paint.setColor(pal.ticks);
         for (int deg = 0; deg < 360; deg += 15) {
             boolean major = deg % 45 == 0;
             float len = r * (major ? 0.16f : 0.09f);
@@ -69,15 +72,15 @@ public class CompassView extends View {
             c.drawLine(x1, y1, x2, y2, paint);
         }
 
-        drawLabel(c, cx, cy, r, 0, "N", r * 0.20f, Color.rgb(255, 92, 72), true);
-        drawLabel(c, cx, cy, r, 90, "E", r * 0.17f, Color.WHITE, true);
-        drawLabel(c, cx, cy, r, 180, "S", r * 0.17f, Color.WHITE, true);
-        drawLabel(c, cx, cy, r, 270, "W", r * 0.17f, Color.WHITE, true);
+        drawLabel(c, cx, cy, r, 0, "N", r * 0.20f, pal.northLabel, true);
+        drawLabel(c, cx, cy, r, 90, "E", r * 0.17f, pal.cardinal, true);
+        drawLabel(c, cx, cy, r, 180, "S", r * 0.17f, pal.cardinal, true);
+        drawLabel(c, cx, cy, r, 270, "W", r * 0.17f, pal.cardinal, true);
         int[] interDeg = {45, 135, 225, 315};
         String[] interTxt = {"北東", "南東", "南西", "北西"};
         for (int i = 0; i < interDeg.length; i++) {
             drawLabel(c, cx, cy, r, interDeg[i], interTxt[i], r * 0.085f,
-                    Color.rgb(180, 205, 230), false);
+                    pal.inter, false);
         }
 
         Path needle = new Path();
@@ -86,7 +89,7 @@ public class CompassView extends View {
         needle.lineTo(cx - r * 0.10f, cy);
         needle.close();
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.rgb(212, 58, 47));
+        paint.setColor(pal.northNeedle);
         c.drawPath(needle, paint);
 
         Path tail = new Path();
@@ -94,13 +97,13 @@ public class CompassView extends View {
         tail.lineTo(cx + r * 0.10f, cy);
         tail.lineTo(cx - r * 0.10f, cy);
         tail.close();
-        paint.setColor(Color.rgb(120, 145, 170));
+        paint.setColor(pal.southNeedle);
         c.drawPath(tail, paint);
 
         c.restore();
 
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(Color.WHITE);
+        paint.setColor(pal.center);
         c.drawCircle(cx, cy, 5f, paint);
 
         float mw = r * 0.07f;
@@ -109,7 +112,7 @@ public class CompassView extends View {
         marker.lineTo(cx + mw, 1f);
         marker.lineTo(cx, r * 0.075f + 1f);
         marker.close();
-        paint.setColor(Color.rgb(255, 64, 48));
+        paint.setColor(pal.marker);
         c.drawPath(marker, paint);
     }
 

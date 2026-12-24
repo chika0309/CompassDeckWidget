@@ -75,7 +75,8 @@ public final class CompassUpdater {
         RemoteViews views = new RemoteViews(ctx.getPackageName(), kind.layoutId);
         CompassState.Reading reading = CompassState.resolve(ctx);
 
-        Bitmap dial = CompassDrawer.drawDial(kind.dialPx, reading.bearing);
+        Bitmap dial = CompassDrawer.drawDial(kind.dialPx, reading.bearing,
+                CompassState.getDialStyle(ctx));
         views.setImageViewBitmap(R.id.img_dial, dial);
 
         String dirText = reading.source == CompassState.Source.NONE

@@ -16,6 +16,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import java.util.Locale;
@@ -35,6 +36,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     private TextView tvDir, tvDeg, tvSource, tvAddress, tvGps, tvSensor;
     private Button btnPermission, btnDrive, btnBgLoc;
     private CheckBox chkAutoDrive;
+    private RadioGroup rgDialStyle;
 
     private SensorManager sensorManager;
     private Sensor rotationSensor;
@@ -74,6 +76,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         btnDrive = findViewById(R.id.btn_drive);
         btnBgLoc = findViewById(R.id.btn_bg_loc);
         chkAutoDrive = findViewById(R.id.chk_auto_drive);
+        rgDialStyle = findViewById(R.id.rg_dial_style);
 
         // バージョン表示は実行時に取得する (v0.2.0、音楽プレーヤーと同じ方式)
         TextView tvVersion = findViewById(R.id.tv_version);
@@ -122,6 +125,18 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
                 }
                 btnDrive.postDelayed(this::updateDriveButton, 300);
             }
+        });
+
+        // 盤面デザイン設定 (v0.3.1)。選んだら即保存し、画面とウィジェットへ反映する
+        int dialStyle = CompassState.getDialStyle(this);
+        rgDialStyle.check(dialStyle == 1 ? R.id.rb_dial_light
+                : dialStyle == 2 ? R.id.rb_dial_mono : R.id.rb_dial_navy);
+        rgDialStyle.setOnCheckedChangeListener((group, checkedId) -> {
+            int style = checkedId == R.id.rb_dial_light ? 1
+                    : checkedId == R.id.rb_dial_mono ? 2 : 0;
+            CompassState.setDialStyle(this, style);
+            compassView.invalidate();
+            CompassUpdater.renderAll(this);
         });
 
         // 「常にドライブモード」設定 (v0.2.0)。ON にしたら、その場でも開始する
