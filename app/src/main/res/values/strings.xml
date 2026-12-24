@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CompassDeck Widget</string>
+    <string name="widget_label_wide">CompassDeck Widget ワイド</string>
+    <string name="widget_label_mini">CompassDeck Widget ミニ</string>
+    <string name="widget_desc_wide">進行方向の方位と現在地の住所・4×2 (by wellvil)</string>
+    <string name="widget_desc_mini">方位と角度だけを小さく・2×2 (by wellvil)</string>
+</resources>
