@@ -150,7 +150,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="16dp"
-                android:text="ライト"
+                android:text="クラシック"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp" />
 
@@ -159,7 +159,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="16dp"
-                android:text="モノクロ"
+                android:text="ミニマル"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp" />
         </RadioGroup>
@@ -177,7 +177,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="CompassDeck Widget v0.3.1 / by wellvil"
+            android:text="CompassDeck Widget v0.3.2 / by wellvil"
             android:textColor="#6E8AA5"
             android:textSize="11sp" />
     </LinearLayout>

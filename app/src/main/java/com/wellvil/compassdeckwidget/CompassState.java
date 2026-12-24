@@ -77,7 +77,7 @@ public final class CompassState {
 
     private static final String KEY_DIAL_STYLE = "dial_style";
 
-    /** 盤面デザイン (v0.3.1)。0=ネイビー / 1=ライト / 2=モノクロ。既定はネイビー。 */
+    /** 盤面デザイン。0=ネイビー / 1=クラシック / 2=ミニマル (v0.3.2 で作り直し)。既定はネイビー。 */
     public static int getDialStyle(Context ctx) {
         int style = prefs(ctx).getInt(KEY_DIAL_STYLE, 0);
         return (style >= 0 && style <= 2) ? style : 0;
