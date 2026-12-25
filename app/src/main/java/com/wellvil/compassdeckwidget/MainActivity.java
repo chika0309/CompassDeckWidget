@@ -36,6 +36,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     private TextView tvDir, tvDeg, tvSource, tvAddress, tvGps, tvSensor;
     private Button btnPermission, btnDrive, btnBgLoc;
     private CheckBox chkAutoDrive;
+    private CheckBox chkShowSpeed;
     private RadioGroup rgDialStyle;
 
     private SensorManager sensorManager;
@@ -76,6 +77,7 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         btnDrive = findViewById(R.id.btn_drive);
         btnBgLoc = findViewById(R.id.btn_bg_loc);
         chkAutoDrive = findViewById(R.id.chk_auto_drive);
+        chkShowSpeed = findViewById(R.id.chk_show_speed);
         rgDialStyle = findViewById(R.id.rg_dial_style);
 
         // バージョン表示は実行時に取得する (v0.2.0、音楽プレーヤーと同じ方式)
@@ -127,15 +129,24 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
             }
         });
 
-        // 盤面デザイン設定 (v0.3.1)。選んだら即保存し、画面とウィジェットへ反映する
+        // 盤面デザイン設定 (v0.3.1、v0.3.3 で「ローズ」を追加)。選んだら即保存し、画面とウィジェットへ反映する
         int dialStyle = CompassState.getDialStyle(this);
         rgDialStyle.check(dialStyle == 1 ? R.id.rb_dial_light
-                : dialStyle == 2 ? R.id.rb_dial_mono : R.id.rb_dial_navy);
+                : dialStyle == 2 ? R.id.rb_dial_mono
+                : dialStyle == 3 ? R.id.rb_dial_rose : R.id.rb_dial_navy);
         rgDialStyle.setOnCheckedChangeListener((group, checkedId) -> {
             int style = checkedId == R.id.rb_dial_light ? 1
-                    : checkedId == R.id.rb_dial_mono ? 2 : 0;
+                    : checkedId == R.id.rb_dial_mono ? 2
+                    : checkedId == R.id.rb_dial_rose ? 3 : 0;
             CompassState.setDialStyle(this, style);
             compassView.invalidate();
+            CompassUpdater.renderAll(this);
+        });
+
+        // 「速度を表示する」設定 (v0.3.3)。変更したら即保存し、ウィジェットへ反映する
+        chkShowSpeed.setChecked(CompassState.isShowSpeedEnabled(this));
+        chkShowSpeed.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            CompassState.setShowSpeedEnabled(this, isChecked);
             CompassUpdater.renderAll(this);
         });
 

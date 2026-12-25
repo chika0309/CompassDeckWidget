@@ -9,6 +9,7 @@ import android.graphics.Bitmap;
 import android.location.Location;
 import android.os.Build;
 import android.util.TypedValue;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import java.text.SimpleDateFormat;
@@ -98,6 +99,9 @@ public final class CompassUpdater {
                 speedLine += " ・ 磁気";
             }
             views.setTextViewText(R.id.tv_speed, speedLine);
+            // 「速度を表示する」設定 (v0.3.3)。OFF の時は速度行を隠す
+            views.setViewVisibility(R.id.tv_speed,
+                    CompassState.isShowSpeedEnabled(ctx) ? View.VISIBLE : View.GONE);
 
             String addr = CompassState.address(ctx);
             views.setTextViewText(R.id.tv_address, addr != null ? addr : "住所未取得");

@@ -16,6 +16,10 @@ import android.graphics.Path;
  *                  ＋茶系の目盛り・文字＋輪郭付きの南針)
  *   2 ミニマル   : 盤面の塗りなし。細いリングと45°ごとの目盛りだけ、
  *                  方位文字は N/E/S/W のみ、針は細長い菱形
+ * v0.3.3: スタイル3「ローズ」を追加。実物のポケットコンパスがモチーフ。
+ *   3 ローズ     : 黒盤＋外周の度数数字 (30°ごと) ＋緑の方位文字 (N/E/S/W、
+ *                  間は NE/SE/SW/NW) ＋中央のコンパスローズ (8方向の星型、
+ *                  白/灰の2トーン) ＋細めの針
  * 回転の仕組みと方位文字の配置計算は全パターン共通。
  */
 public final class CompassDrawer {
@@ -87,6 +91,20 @@ public final class CompassDrawer {
     private static final int MINIMAL_CENTER = Color.WHITE;
     private static final int MINIMAL_MARKER = Color.rgb(255, 64, 48);
 
+    // ---- ローズ (スタイル3) の色 ----
+    private static final int ROSE_FACE = Color.rgb(16, 16, 18);
+    private static final int ROSE_RING = Color.rgb(150, 155, 160);
+    private static final int ROSE_TICKS = Color.WHITE;
+    private static final int ROSE_NUMBERS = Color.WHITE;
+    private static final int ROSE_GREEN = Color.rgb(0, 199, 150);
+    private static final int ROSE_INTER = Color.WHITE;
+    private static final int ROSE_LIGHT = Color.rgb(240, 240, 240);
+    private static final int ROSE_DARK = Color.rgb(120, 120, 120);
+    private static final int ROSE_NEEDLE_NORTH = Color.rgb(220, 50, 40);
+    private static final int ROSE_NEEDLE_SOUTH = Color.rgb(205, 205, 205);
+    private static final int ROSE_CENTER = Color.rgb(30, 30, 34);
+    private static final int ROSE_MARKER = Color.rgb(255, 64, 48);
+
     /**
      * @param sizePx 正方形の一辺
      * @param bearingDeg 現在方位 (0-360)。-1 の時は未取得として北を上に描く
@@ -105,6 +123,9 @@ public final class CompassDrawer {
                 break;
             case 2:
                 drawMinimal(c, cx, cy, r, sizePx, bearingDeg);
+                break;
+            case 3:
+                drawRose(c, cx, cy, r, sizePx, bearingDeg);
                 break;
             default:
                 drawNavy(c, cx, cy, r, sizePx, bearingDeg);
@@ -335,6 +356,154 @@ public final class CompassDrawer {
 
         // 上部に固定の赤マーカー
         drawMarker(c, cx, sizePx, MINIMAL_MARKER);
+    }
+
+    /** スタイル3 ローズ: 黒盤のポケットコンパス＋コンパスローズ。 */
+    private static void drawRose(Canvas c, float cx, float cy, float r, int sizePx, float bearingDeg) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        // 盤面 (黒)
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(ROSE_FACE);
+        c.drawCircle(cx, cy, r, p);
+        // 外周: 銀灰色の細いリング
+        p.setStyle(Paint.Style.STROKE);
+        p.setColor(ROSE_RING);
+        p.setStrokeWidth(Math.max(2f, sizePx * 0.012f));
+        c.drawCircle(cx, cy, r - p.getStrokeWidth(), p);
+
+        float rot = bearingDeg >= 0 ? -CompassState.normalize(bearingDeg) : 0f;
+        c.save();
+        c.rotate(rot, cx, cy);
+
+        // 目盛り (15°ごと、45°ごと長く、白)
+        p.setStyle(Paint.Style.STROKE);
+        p.setColor(ROSE_TICKS);
+        for (int deg = 0; deg < 360; deg += 15) {
+            boolean major = deg % 45 == 0;
+            float len = r * (major ? 0.08f : 0.05f);
+            p.setStrokeWidth(major ? Math.max(2.5f, sizePx * 0.014f) : Math.max(1.5f, sizePx * 0.008f));
+            double rad = Math.toRadians(deg - 90);
+            float x1 = cx + (float) Math.cos(rad) * (r * 0.98f);
+            float y1 = cy + (float) Math.sin(rad) * (r * 0.98f);
+            float x2 = cx + (float) Math.cos(rad) * (r * 0.98f - len);
+            float y2 = cy + (float) Math.sin(rad) * (r * 0.98f - len);
+            c.drawLine(x1, y1, x2, y2, p);
+        }
+
+        // 度数の数字 (30°ごと、盤面に印刷されている扱いで一緒に回転する)
+        for (int deg = 0; deg < 360; deg += 30) {
+            drawDegreeNumber(c, cx, cy, r, deg, String.valueOf(deg), sizePx * 0.07f);
+        }
+
+        // コンパスローズ (針の下に8方向の星型)
+        for (int i = 0; i < 8; i++) {
+            int deg = i * 45;
+            boolean cardinal = deg % 90 == 0;
+            drawRoseSpike(c, cx, cy, r, deg, cardinal ? r * 0.58f : r * 0.44f);
+        }
+
+        // 方位文字: N/E/S/W は緑で大きく、間は NE/SE/SW/NW を白で小さく
+        drawLabel(c, cx, cy, r, 0, "N", sizePx * 0.20f, ROSE_GREEN, true);
+        drawLabel(c, cx, cy, r, 90, "E", sizePx * 0.17f, ROSE_GREEN, true);
+        drawLabel(c, cx, cy, r, 180, "S", sizePx * 0.17f, ROSE_GREEN, true);
+        drawLabel(c, cx, cy, r, 270, "W", sizePx * 0.17f, ROSE_GREEN, true);
+        int[] interDeg = {45, 135, 225, 315};
+        String[] interTxt = {"NE", "SE", "SW", "NW"};
+        for (int i = 0; i < interDeg.length; i++) {
+            drawLabel(c, cx, cy, r, interDeg[i], interTxt[i], sizePx * 0.085f,
+                    ROSE_INTER, false);
+        }
+
+        // 針は細め: 北半分は赤、南半分は明るい灰色
+        Path needle = new Path();
+        needle.moveTo(cx, cy - r * 0.55f);
+        needle.lineTo(cx + r * 0.06f, cy);
+        needle.lineTo(cx - r * 0.06f, cy);
+        needle.close();
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(ROSE_NEEDLE_NORTH);
+        c.drawPath(needle, p);
+        Path tail = new Path();
+        tail.moveTo(cx, cy + r * 0.55f);
+        tail.lineTo(cx + r * 0.06f, cy);
+        tail.lineTo(cx - r * 0.06f, cy);
+        tail.close();
+        p.setColor(ROSE_NEEDLE_SOUTH);
+        c.drawPath(tail, p);
+
+        c.restore();
+
+        // 中心は濃い色のキャップ＋灰色の輪
+        float capR = Math.max(3f, sizePx * 0.035f);
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(ROSE_CENTER);
+        c.drawCircle(cx, cy, capR, p);
+        p.setStyle(Paint.Style.STROKE);
+        p.setColor(ROSE_RING);
+        p.setStrokeWidth(Math.max(1.5f, sizePx * 0.008f));
+        c.drawCircle(cx, cy, capR, p);
+
+        // 上部に固定の赤マーカー
+        drawMarker(c, cx, sizePx, ROSE_MARKER);
+    }
+
+    /**
+     * コンパスローズの spike を1本描く。
+     * 中心から先端へ伸びる細長い三角形を軸で2分割し、
+     * 反時計回り側を白、時計回り側を灰色で塗る (古典的なローズの陰影)。
+     */
+    private static void drawRoseSpike(Canvas c, float cx, float cy, float r, int deg, float len) {
+        double rad = Math.toRadians(deg - 90);
+        float ux = (float) Math.cos(rad);
+        float uy = (float) Math.sin(rad);
+        // 軸に直交する単位ベクトル
+        float vx = -uy;
+        float vy = ux;
+        float halfW = r * 0.08f;
+        float tipX = cx + ux * len;
+        float tipY = cy + uy * len;
+
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setStyle(Paint.Style.FILL);
+
+        // 反時計回り側 (白)
+        Path light = new Path();
+        light.moveTo(cx, cy);
+        light.lineTo(tipX, tipY);
+        light.lineTo(cx - vx * halfW, cy - vy * halfW);
+        light.close();
+        p.setColor(ROSE_LIGHT);
+        c.drawPath(light, p);
+        // 時計回り側 (灰色)
+        Path dark = new Path();
+        dark.moveTo(cx, cy);
+        dark.lineTo(tipX, tipY);
+        dark.lineTo(cx + vx * halfW, cy + vy * halfW);
+        dark.close();
+        p.setColor(ROSE_DARK);
+        c.drawPath(dark, p);
+    }
+
+    /**
+     * 外周の度数数字を1つ描く。数字は放射状に (外向きを上にして) 配置し、
+     * 盤面の回転と一緒に回る。
+     */
+    private static void drawDegreeNumber(Canvas c, float cx, float cy, float r, int deg,
+                                         String text, float textSize) {
+        Paint tp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        tp.setColor(ROSE_NUMBERS);
+        tp.setTextSize(textSize);
+        tp.setTextAlign(Paint.Align.CENTER);
+        double rad = Math.toRadians(deg - 90);
+        float dist = r * 0.84f;
+        float x = cx + (float) Math.cos(rad) * dist;
+        float y = cy + (float) Math.sin(rad) * dist;
+        c.save();
+        c.translate(x, y);
+        c.rotate(deg);
+        c.drawText(text, 0, textSize * 0.35f, tp);
+        c.restore();
     }
 
     /** 上部中央の固定マーカー (現在方位の読み取り位置)。全パターン共通の形。 */
