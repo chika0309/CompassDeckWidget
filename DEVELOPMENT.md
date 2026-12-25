@@ -1,4 +1,12 @@
-# CompassDeck Widget v0.3.3
+# CompassDeck Widget v0.3.4
+
+## v0.3.4 の変更点 (盤面選択をプルダウン化、背景の不透明度設定)
+
+設定 UI の見直しと、WeatherDeck と同じ方式の背景の不透明度設定を追加しました (2026-12-25)。
+
+- 盤面デザインの選択をプルダウン化: アプリ画面の RadioGroup (`rg_dial_style`) を Spinner (`sp_dial_style`) に置き換え。項目は ネイビー／クラシック／ミニマル／ローズ の4つで、項目順 = 設定キー `dial_style` の値 0〜3 (意味は不変)。Adapter はコード側の ArrayAdapter で、閉じた状態の文字は濃色背景に合わせ白文字にカスタマイズ。選択したら即保存し、アプリ画面とウィジェットへ反映する (初期バインド時のイベントは `bindingUi` フラグで無視)。
+- 背景の不透明度設定 (`bg_alpha_pct`、int 0〜100、既定 100): アプリ画面にラベル「背景の不透明度: ○○%」(`tv_bg_value`) と SeekBar (`sb_bg`) を追加。ドラッグ中はラベルのみ更新し、離した時 (onStopTrackingTouch) に保存＋ウィジェット再描画 (WeatherDeck と同じ操作感)。
+- 描画方式の変更: ワイド／ミニ両レイアウトのルート (FrameLayout) から `@drawable/bg_widget` の背景指定を外し、最初の子に ImageView (`iv_bg`、match_parent、fitXY) を追加。`CompassUpdater.buildBgBitmap` がベース色 #17324A (rgb 23,50,74) の角丸矩形 Bitmap (角の丸みは短辺の約9%、alpha = 設定% × 255/100) を生成し、`setImageViewBitmap(R.id.iv_bg, ...)` で適用する。Bitmap サイズはワイド 480×240、ミニ 320×320。
 
 ## v0.3.3 の変更点 (盤面「ローズ」追加と速度表示設定)
 

@@ -98,6 +98,19 @@ public final class CompassState {
         prefs(ctx).edit().putBoolean(KEY_SHOW_SPEED, enabled).apply();
     }
 
+    private static final String KEY_BG_ALPHA = "bg_alpha_pct";
+
+    /** 背景の不透明度 (%) 設定 (v0.3.4、既定 100 = 不透明)。WeatherDeck と同じ方式。 */
+    public static int getBgAlphaPct(Context ctx) {
+        int pct = prefs(ctx).getInt(KEY_BG_ALPHA, 100);
+        return Math.max(0, Math.min(100, pct));
+    }
+
+    public static void setBgAlphaPct(Context ctx, int pct) {
+        int clamped = Math.max(0, Math.min(100, pct));
+        prefs(ctx).edit().putInt(KEY_BG_ALPHA, clamped).apply();
+    }
+
     // ---------- 記録 ----------
 
     /** GPS の位置を受けて状態を更新する。方位は速度条件を満たす時だけ記録する。 */

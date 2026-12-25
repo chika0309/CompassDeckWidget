@@ -14,9 +14,13 @@ import android.location.LocationManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
-import android.widget.RadioGroup;
+import android.widget.SeekBar;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import java.util.Locale;
@@ -37,7 +41,11 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     private Button btnPermission, btnDrive, btnBgLoc;
     private CheckBox chkAutoDrive;
     private CheckBox chkShowSpeed;
-    private RadioGroup rgDialStyle;
+    private Spinner spDialStyle;
+    private TextView tvBgValue;
+    private SeekBar sbBg;
+    /** 設定 UI の初期バインド中はスピナーの選択イベントを無視する。 */
+    private boolean bindingUi = false;
 
     private SensorManager sensorManager;
     private Sensor rotationSensor;
@@ -78,7 +86,9 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         btnBgLoc = findViewById(R.id.btn_bg_loc);
         chkAutoDrive = findViewById(R.id.chk_auto_drive);
         chkShowSpeed = findViewById(R.id.chk_show_speed);
-        rgDialStyle = findViewById(R.id.rg_dial_style);
+        spDialStyle = findViewById(R.id.sp_dial_style);
+        tvBgValue = findViewById(R.id.tv_bg_value);
+        sbBg = findViewById(R.id.sb_bg);
 
         // バージョン表示は実行時に取得する (v0.2.0、音楽プレーヤーと同じ方式)
         TextView tvVersion = findViewById(R.id.tv_version);
@@ -129,18 +139,58 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
             }
         });
 
-        // 盤面デザイン設定 (v0.3.1、v0.3.3 で「ローズ」を追加)。選んだら即保存し、画面とウィジェットへ反映する
-        int dialStyle = CompassState.getDialStyle(this);
-        rgDialStyle.check(dialStyle == 1 ? R.id.rb_dial_light
-                : dialStyle == 2 ? R.id.rb_dial_mono
-                : dialStyle == 3 ? R.id.rb_dial_rose : R.id.rb_dial_navy);
-        rgDialStyle.setOnCheckedChangeListener((group, checkedId) -> {
-            int style = checkedId == R.id.rb_dial_light ? 1
-                    : checkedId == R.id.rb_dial_mono ? 2
-                    : checkedId == R.id.rb_dial_rose ? 3 : 0;
-            CompassState.setDialStyle(this, style);
-            compassView.invalidate();
-            CompassUpdater.renderAll(this);
+        // 盤面デザイン設定 (v0.3.4 でプルダウン化。項目順 = dial_style の値 0〜3)。
+        // 選んだら即保存し、画面とウィジェットへ反映する
+        String[] dialNames = {"ネイビー", "クラシック", "ミニマル", "ローズ"};
+        ArrayAdapter<String> dialAdapter = new ArrayAdapter<String>(
+                this, android.R.layout.simple_spinner_item, dialNames) {
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                // 閉じた状態は濃色の画面背景に合わせ白文字にする
+                TextView tv = (TextView) super.getView(position, convertView, parent);
+                tv.setTextColor(0xFFFFFFFF);
+                tv.setTextSize(14f);
+                return tv;
+            }
+        };
+        dialAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spDialStyle.setAdapter(dialAdapter);
+        bindingUi = true;
+        spDialStyle.setSelection(CompassState.getDialStyle(this));
+        bindingUi = false;
+        spDialStyle.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (bindingUi) return;
+                CompassState.setDialStyle(MainActivity.this, position);
+                compassView.invalidate();
+                CompassUpdater.renderAll(MainActivity.this);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+
+        // 背景の不透明度設定 (v0.3.4、WeatherDeck と同じ方式)。
+        // ドラッグ中はラベルだけ更新し、離した時に保存＋ウィジェットへ反映する
+        sbBg.setProgress(CompassState.getBgAlphaPct(this));
+        updateBgLabel();
+        sbBg.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                updateBgLabel();
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                CompassState.setBgAlphaPct(MainActivity.this, seekBar.getProgress());
+                CompassUpdater.renderAll(MainActivity.this);
+            }
         });
 
         // 「速度を表示する」設定 (v0.3.3)。変更したら即保存し、ウィジェットへ反映する
@@ -318,6 +368,10 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
     @Override public void onProviderDisabled(String provider) {}
 
     // ---------- 表示 ----------
+
+    private void updateBgLabel() {
+        tvBgValue.setText(String.format(Locale.JAPAN, "背景の不透明度: %d%%", sbBg.getProgress()));
+    }
 
     private void setDirTexts(String dir, String deg) {
         tvDir.setText(dir);

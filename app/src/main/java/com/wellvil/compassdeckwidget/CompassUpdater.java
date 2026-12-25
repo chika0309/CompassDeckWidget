@@ -6,6 +6,10 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.location.Location;
 import android.os.Build;
 import android.util.TypedValue;
@@ -72,9 +76,30 @@ public final class CompassUpdater {
         }
     }
 
+    /**
+     * 背景用の角丸矩形 Bitmap (v0.3.4)。
+     * ベース色は従来の @drawable/bg_widget と同じ #17324A で、
+     * 不透明度設定 (bg_alpha_pct) を alpha に反映する。角の丸みは短辺の約9%。
+     */
+    private static Bitmap buildBgBitmap(Kind kind, int alphaPct) {
+        int w = kind == Kind.WIDE ? 480 : 320;
+        int h = kind == Kind.WIDE ? 240 : 320;
+        Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bmp);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        int alpha = Math.round(alphaPct * 255f / 100f);
+        paint.setColor(Color.argb(alpha, 23, 50, 74));
+        float radius = Math.min(w, h) * 0.09f;
+        canvas.drawRoundRect(new RectF(0, 0, w, h), radius, radius, paint);
+        return bmp;
+    }
+
     private static RemoteViews buildViews(Context ctx, Kind kind, int appWidgetId) {
         RemoteViews views = new RemoteViews(ctx.getPackageName(), kind.layoutId);
         CompassState.Reading reading = CompassState.resolve(ctx);
+
+        views.setImageViewBitmap(R.id.iv_bg,
+                buildBgBitmap(kind, CompassState.getBgAlphaPct(ctx)));
 
         Bitmap dial = CompassDrawer.drawDial(kind.dialPx, reading.bearing,
                 CompassState.getDialStyle(ctx));
