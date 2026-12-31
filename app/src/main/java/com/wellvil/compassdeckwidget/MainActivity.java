@@ -11,6 +11,7 @@ import android.hardware.SensorManager;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -22,6 +23,7 @@ import android.widget.CheckBox;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.Locale;
 
@@ -98,6 +100,9 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         } catch (Exception ignored) {
             // 取得できない場合はレイアウトの文言のまま
         }
+
+        setupUpdateUi();
+        UpdateChecker.maybeCheckAsync(this);
 
         sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
         if (sensorManager != null) {
@@ -226,9 +231,69 @@ public class MainActivity extends Activity implements SensorEventListener, Locat
         renderFromState();
     }
 
+    // ---------- アップデート確認 (v0.3.5、WeatherDeck v0.5.1 の試作を展開) ----------
+
+    private TextView tvUpdateStatus;
+    private TextView tvUpdateUrl;
+    private Button btnCheckUpdate;
+
+    private void setupUpdateUi() {
+        tvUpdateStatus = findViewById(R.id.tv_update_status);
+        tvUpdateUrl = findViewById(R.id.tv_update_url);
+        btnCheckUpdate = findViewById(R.id.btn_check_update);
+        Button btnOpenRelease = findViewById(R.id.btn_open_release);
+        if (btnCheckUpdate != null) {
+            btnCheckUpdate.setOnClickListener(v -> {
+                btnCheckUpdate.setEnabled(false);
+                btnCheckUpdate.setText("確認中…");
+                UpdateChecker.checkNowAsync(this, () -> runOnUiThread(() -> {
+                    btnCheckUpdate.setEnabled(true);
+                    btnCheckUpdate.setText("アップデートを確認");
+                    refreshUpdateUi();
+                    Toast.makeText(this, UpdateChecker.hasUpdate(this)
+                                    ? "新しいバージョン v" + UpdateChecker.latestVersion(this) + " があります"
+                                    : "確認しました（最新の状態です）",
+                            Toast.LENGTH_LONG).show();
+                }));
+            });
+        }
+        if (btnOpenRelease != null) {
+            btnOpenRelease.setOnClickListener(v -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW,
+                            Uri.parse(UpdateChecker.latestUrl(this))));
+                } catch (Exception e) {
+                    Toast.makeText(this, "開けるブラウザがありません。下に表示のアドレスを使ってください",
+                            Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+        refreshUpdateUi();
+    }
+
+    private void refreshUpdateUi() {
+        if (tvUpdateStatus == null) return;
+        String cur = UpdateChecker.currentVersion(this);
+        if (UpdateChecker.hasUpdate(this)) {
+            tvUpdateStatus.setText("新しいバージョン v" + UpdateChecker.latestVersion(this)
+                    + " があります（現在の版は v" + cur + "）");
+            tvUpdateStatus.setTextColor(0xFFFFC107);
+        } else if (UpdateChecker.lastCheckAt(this) > 0) {
+            String when = new java.text.SimpleDateFormat("M/d HH:mm", Locale.JAPAN)
+                    .format(new java.util.Date(UpdateChecker.lastCheckAt(this)));
+            tvUpdateStatus.setText("アップデート: 最新版です（v" + cur + "、" + when + " 確認）");
+            tvUpdateStatus.setTextColor(0xFFFFFFFF);
+        } else {
+            tvUpdateStatus.setText("アップデート: まだ確認していません");
+            tvUpdateStatus.setTextColor(0xFFFFFFFF);
+        }
+        if (tvUpdateUrl != null) tvUpdateUrl.setText(UpdateChecker.latestUrl(this));
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        refreshUpdateUi();
         if (sensorManager != null) {
             if (usingRotationVector && rotationSensor != null) {
                 sensorManager.registerListener(this, rotationSensor, SensorManager.SENSOR_DELAY_UI);

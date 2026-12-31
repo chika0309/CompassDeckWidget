@@ -107,6 +107,22 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- アップデートのサイン兼設定ボタン (v0.3.5): ↻ の左に重ね置き。
+         新しい版がある間は金色になる -->
+    <TextView
+        android:id="@+id/btn_settings"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_gravity="top|right"
+        android:layout_marginTop="6dp"
+        android:layout_marginRight="48dp"
+        android:background="@drawable/bg_band"
+        android:gravity="center"
+        android:text="⚙"
+        android:textColor="#FFFFFF"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+
     <TextView
         android:id="@+id/btn_refresh"
         android:layout_width="36dp"

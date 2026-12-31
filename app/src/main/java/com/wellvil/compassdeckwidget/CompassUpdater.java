@@ -44,6 +44,8 @@ public final class CompassUpdater {
 
     /** 位置を取り直して状態を更新し、全ウィジェットを再描画する。ワーカースレッドで呼ぶこと。 */
     public static void refreshAndRenderAll(Context ctx) {
+        // v0.3.5: アップデート確認を位置の再取得に相乗り (間隔制限つき)
+        UpdateChecker.maybeCheckAsync(ctx);
         LocationHelper.LocationResult r = LocationHelper.acquireLocation(ctx);
         if (r.location != null) {
             CompassState.recordGpsLocation(ctx, r.location);
@@ -160,6 +162,16 @@ public final class CompassUpdater {
         refreshIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, new int[]{appWidgetId});
         PendingIntent refreshPi = PendingIntent.getBroadcast(ctx, appWidgetId * 10 + 2, refreshIntent, flags);
         views.setOnClickPendingIntent(R.id.btn_refresh, refreshPi);
+
+        if (kind == Kind.WIDE) {
+            // ⚙ ボタン (v0.3.5): 行き先は本体タップと同じアプリ画面。
+            // 新しい版がある間は金色にして知らせる (通知の代わり)。
+            PendingIntent settingsPi = PendingIntent.getActivity(
+                    ctx, appWidgetId * 10 + 4, openIntent, flags);
+            views.setOnClickPendingIntent(R.id.btn_settings, settingsPi);
+            views.setTextColor(R.id.btn_settings,
+                    UpdateChecker.hasUpdate(ctx) ? 0xFFFFC107 : 0xFFFFFFFF);
+        }
 
         if (kind == Kind.WIDE) {
             // ドライブモード開始/停止ボタン (v0.2.0)。
