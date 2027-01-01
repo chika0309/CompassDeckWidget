@@ -4,7 +4,7 @@
 進行方向は GPS の進行方位を使うため、車内でも磁気センサーの乱れに左右されにくいのが特長です。
 車載 AI BOX（NEXGIA DRIVE）でも、Android スマホでも使えます。
 
-- バージョン: v0.3.5
+- バージョン: v0.3.7
 - パッケージ名: com.wellvil.compassdeckwidget
 - 作者: wellvil
 
@@ -35,7 +35,7 @@
 
 ## インストール手順
 
-1. APK ファイル（CompassDeckWidget-v0.3.5.apk）を端末にダウンロードします。
+1. APK ファイル（CompassDeckWidget-v0.3.7.apk）を端末にダウンロードします。
    - 車載 AI BOX へは、Google Drive 経由や USB メモリで渡す方法が確実です。
 2. APK を開いてインストールします。
    - 「提供元不明のアプリ」の確認が出た場合は、許可して続けてください。
